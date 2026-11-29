@@ -150,3 +150,42 @@ resource "xenorchestra_vm" "VM_WAZUH" {
   clone_type = "fast"
   hvm_boot_firmware = "uefi"
 }
+
+resource "xenorchestra_vm" "VM_BUNKERWEB" {
+  name_label = "VM_BUNKERWEB"
+  name_description = "VM for Bunkerweb created from OpenTofu"
+  auto_poweron = true
+
+  cpus = 4
+  memory_max = 4096 * 1024 * 1024
+
+  disk {
+    sr_id = data.xenorchestra_sr.VMs.id
+    name_label = "BUNKERWEB_VM_OS"
+    size = 40 * 1024 * 1024 * 1024
+  }
+
+  network {
+    network_id = data.xenorchestra_network.vlan_servers.id
+  }
+
+  network {
+    network_id = data.xenorchestra_network.vlan_mgmt.id
+  }
+
+  cloud_config = templatefile("cloud_config.tftpl",{
+    hostname = "BUNKERWEB-VM"
+  })
+
+  cloud_network_config = templatefile("cloud_network_config.tftpl",{
+    ip_address = "10.0.10.5/24",
+    gateway = "10.0.10.254",
+    dns = "10.0.10.254",
+    ip_address_mgmt = "10.0.99.5/24",
+    gateway_mgmt = "10.0.99.254"
+  })
+
+  template = data.xenorchestra_template.almalinux-tpl.id
+  clone_type = "fast"
+  hvm_boot_firmware = "uefi"
+}
