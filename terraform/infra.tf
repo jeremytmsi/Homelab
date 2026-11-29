@@ -157,7 +157,7 @@ resource "xenorchestra_vm" "VM_BUNKERWEB" {
   auto_poweron = true
 
   cpus = 4
-  memory_max = 4096 * 1024 * 1024
+  memory_max = 8192 * 1024 * 1024
 
   disk {
     sr_id = data.xenorchestra_sr.VMs.id
