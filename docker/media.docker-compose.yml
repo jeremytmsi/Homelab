@@ -131,6 +131,17 @@ services:
     networks:
       - front
 
+  cross-seed:
+    image: ghcr.io/cross-seed/cross-seed:6
+    container_name: cross-seed
+    user: 0:0
+    ports:
+      - 2468:2468
+    volumes:
+      - cross-seed_config:/config
+    command: daemon
+    restart: unless-stopped
+
 volumes:
   jellyfin_config:
   qbittorrent_config:
@@ -140,6 +151,7 @@ volumes:
   seerr_config:
   lidarr_config:
   musicseerr_config:
+  cross-seed_config:
 
 networks:
   front:
