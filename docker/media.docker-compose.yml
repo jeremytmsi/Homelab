@@ -139,8 +139,11 @@ services:
       - 2468:2468
     volumes:
       - cross-seed_config:/config
+      - /mnt/Downloads:/downloads
     command: daemon
     restart: unless-stopped
+    networks:
+      - front
 
 volumes:
   jellyfin_config:
