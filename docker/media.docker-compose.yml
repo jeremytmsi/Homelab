@@ -26,13 +26,8 @@ services:
     volumes:
       - qbittorrent_config:/config
       - /mnt/Downloads:/downloads
-    ports:
-      - 9091:9091
-      - 6881:6881
-      - 6881:6881/udp
     restart: unless-stopped
-    networks:
-      - front
+    network_mode: "service:gluetun"
 
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.20
@@ -145,6 +140,32 @@ services:
     networks:
       - front
 
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      - 8888:8888/tcp
+      - 8388:8388/tcp
+      - 8388:8388/udp
+      - 9091:9091
+    volumes:
+      - gluetun_config:/gluetun
+    environment:
+      - VPN_SERVICE_PROVIDER=custom
+      - VPN_TYPE=wireguard
+      - WIREGUARD_ENDPOINT_IP=${VPN_IP}
+      - WIREGUARD_ENDPOINT_PORT=51820
+      - WIREGUARD_PUBLIC_KEY=${VPN_PUBLICKEY}
+      - WIREGUARD_PRIVATE_KEY=${VPN_PRIVATEKEY}
+      - WIREGUARD_ADDRESSES=${VPN_INTERNAL_IP}
+      - WIREGUARD_ALLOWED_IPS=0.0.0.0/0
+    networks:
+      - front
+
 volumes:
   jellyfin_config:
   qbittorrent_config:
@@ -155,6 +176,7 @@ volumes:
   lidarr_config:
   musicseerr_config:
   cross-seed_config:
+  gluetun_config:
 
 networks:
   front:
